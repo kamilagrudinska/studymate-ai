@@ -1,0 +1,9 @@
+Docker Compose patikra – StudyPlanner
+Data: 2026-12-10T23:38:37Z
+Komanda: docker compose ps (projekto šaknyje)
+Docker: Docker version 29.10.1, build c48360f
+Docker Compose: 5.8.1
+
+NAME                 IMAGE              COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+studymate-ai-api-1   studymate-ai-api   "docker-entrypoint.s…"   api       17 minutes ago   Up 17 minutes (healthy)   3000/tcp
+studymate-ai-web-1   studymate-ai-web   "/docker-entrypoint.…"   web       17 minutes ago   Up 17 minutes             0.0.0.0:8080->80/tcp, [::]:8080->80/tcp

@@ -1,0 +1,42 @@
+StudyPlanner – kokybės atributo bandymas: Saugumas (antras kokybės atributas)
+Data: 2026-12-10T23:10:02.435Z
+Aplinka: Node.js v22.22.3, win32
+Komanda: npm run test:security (serverio aplanke)
+Sėkmės kriterijus: 100 % atakos scenarijų užblokuota (0 nesėkmingų), duomenys nepakito.
+Rezultatas: 17/17 praėjo, 0 nepraėjo, trukmė 1.6 s
+Išvada: KRITERIJUS PASIEKTAS
+
+--- Testų išvestis ---
+▶ S1. Autentifikacija
+  ✔ S1.1 be žetono – 401 (5.2738ms)
+  ✔ S1.2 suklastotas žetonas (pakeista rolė į admin) – 401 (2.6958ms)
+  ✔ S1.3 žetonas, pasirašytas kitu raktu – 401 (1.6341ms)
+  ✔ S1.4 pasibaigęs žetonas – 401 (1.6188ms)
+  ✔ S1.5 neteisingas slaptažodis ir nežinomas el. paštas – vienodas 401 atsakymas (156.9252ms)
+  ✔ S1.6 SQL injekcija prisijungimo formoje neveikia – 401, ne 500 (59.4479ms)
+  ✔ S1.7 slaptažodžiai DB saugomi tik kaip scrypt maiša (0.8061ms)
+✔ S1. Autentifikacija (622.1394ms)
+▶ S2. Klientų izoliacija (A organizacijos naudotojas prieš B duomenis)
+  ✔ S2.1 skaityti svetimą užduotį pagal ID – 404 (9.7482ms)
+  ✔ S2.2 keisti, keisti būseną ir trinti svetimą užduotį – 404, duomenys nepakito (23.5619ms)
+  ✔ S2.3 tenantId užklausos kūne ignoruojamas – užduotis sukuriama savo organizacijoje (7.3428ms)
+  ✔ S2.4 užduočių sąraše tik savos organizacijos įrašai (19.8815ms)
+✔ S2. Klientų izoliacija (A organizacijos naudotojas prieš B duomenis) (61.4973ms)
+▶ S3. Rolės
+  ✔ S3.1 narys negali keisti organizacijos nustatymų – 403, nustatymai nepakito (15.9803ms)
+  ✔ S3.2 administratorius gali keisti savo organizacijos nustatymus – 200, B nepakinta (5.9712ms)
+  ✔ S3.3 narys negali pasiekti kito tos pačios organizacijos nario užduoties – 404 (5.002ms)
+✔ S3. Rolės (27.264ms)
+▶ S4. Įvesties tikrinimas
+  ✔ S4.1 sugadintas JSON – 400, ne 500 (4.2284ms)
+  ✔ S4.2 per didelė užklausa (>100 KB) – 413 (4.2415ms)
+  ✔ S4.3 klaidos atsakyme neatskleidžiama vidinė informacija (stack trace) (2.4113ms)
+✔ S4. Įvesties tikrinimas (11.2008ms)
+ℹ tests 17
+ℹ suites 4
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1463.9017

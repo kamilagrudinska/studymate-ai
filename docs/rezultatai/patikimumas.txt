@@ -1,0 +1,163 @@
+StudyPlanner – kokybės atributo bandymas: Patikimumas (pagrindinis kokybės atributas)
+Data: 2026-12-10T23:09:59.450Z
+Aplinka: Node.js v22.22.3, win32
+Komanda: npm run test:reliability (serverio aplanke)
+Sėkmės kriterijus: Visi testai praeina (I etapo tikslas – ne mažiau kaip 12 testų); DI gedimo metu pagrindinės funkcijos veikia.
+Rezultatas: 100/100 praėjo, 0 nepraėjo, trukmė 4.8 s
+Išvada: KRITERIJUS PASIEKTAS
+
+--- Testų išvestis ---
+▶ Laikinų DI klaidų pakartojimas
+  ✔ HTTP 429 kartojamas, ir antras bandymas grąžina žingsnius (5.6449ms)
+  ✔ HTTP 500 kartojamas, ir antras bandymas grąžina žingsnius (0.6286ms)
+  ✔ HTTP 502 kartojamas, ir antras bandymas grąžina žingsnius (1.6516ms)
+  ✔ HTTP 503 kartojamas, ir antras bandymas grąžina žingsnius (0.4043ms)
+  ✔ HTTP 504 kartojamas, ir antras bandymas grąžina žingsnius (0.4752ms)
+  ✔ tinklo klaida (be HTTP atsakymo) taip pat kartojama (0.4494ms)
+  ✔ kartojama ribotai: daugiausia 2 kartus su didėjančiu laukimu (2 s, 4 s), tada 503 (1.1138ms)
+  ✔ atsitiktinumas sumažina laukimą iki 50–100 % (kad daug klientų nekartotų vienu metu) (0.4116ms)
+  ✔ Retry-After paisoma: laukiama tiek, kiek nurodė tiekėjas (0.6684ms)
+  ✔ per ilgas Retry-After (> 30 s, pvz., baigta dienos kvota) – nekartojama, 503 iškart (0.9429ms)
+  ✔ nuolatinė klaida HTTP 400 (raktas, konfigūracija) nekartojama (0.5072ms)
+  ✔ nuolatinė klaida HTTP 401 (raktas, konfigūracija) nekartojama (0.2503ms)
+  ✔ nuolatinė klaida HTTP 403 (raktas, konfigūracija) nekartojama (0.212ms)
+  ✔ nuolatinė klaida HTTP 404 (raktas, konfigūracija) nekartojama (0.3226ms)
+  ✔ viršytas laiko limitas nekartojamas (jau išnaudota didžioji biudžeto dalis) (0.3887ms)
+  ✔ netinkamas atsakymas (502) vis dar kartojamas 1 kartą, laikina klaida – atskirai (0.5866ms)
+✔ Laikinų DI klaidų pakartojimas (16.9338ms)
+▶ Bendras DI užklausos laiko biudžetas
+  ✔ kiekvienas kvietimas gauna min(AI_TIMEOUT_MS, likęs biudžetas) (0.3539ms)
+  ✔ lėtas modelis + klaidos: visa užklausa neviršija 240 s biudžeto (nginx laukia 300 s) (1.6795ms)
+  ✔ jei laukimas nebetelpa į biudžetą – nekartojama ir grąžinama 503 (0.3129ms)
+  ✔ pakartotinis bandymas po netinkamo atsakymo praleidžiamas, jei liko per mažai laiko (0.2959ms)
+✔ Bendras DI užklausos laiko biudžetas (3.0032ms)
+▶ Pakartojimas per pagrindinį modulį (bootstrap su konfigūracija)
+  ✔ Gemini 503, tada sėkmė -> naudotojas gauna žingsnius, užduotis nepakeičiama (305.999ms)
+✔ Pakartojimas per pagrindinį modulį (bootstrap su konfigūracija) (306.2383ms)
+▶ Gemini / OpenAI klaidų klasifikavimas ir saugus registravimas
+  ✔ Gemini 503 -> laikina klaida su tiekėjo kodu ir pranešimu (5.784ms)
+  ✔ Gemini 429 su RetryInfo ir Retry-After -> laukimo trukmė perskaitoma (2.0877ms)
+  ✔ 400 / 401 / 403 / 404 -> nuolatinė klaida (nekartojama) (3.9873ms)
+  ✔ laiko limitas -> nekartojama; tinklo klaida -> kartojama (21.3734ms)
+  ✔ per kvietimą perduotas laiko limitas turi pirmenybę prieš numatytąjį (24.3595ms)
+  ✔ API raktas nepatenka į žurnalą, net jei tiekėjas jį grąžina klaidos tekste (2.2822ms)
+✔ Gemini / OpenAI klaidų klasifikavimas ir saugus registravimas (60.4898ms)
+▶ Saugaus registravimo pagalbinės funkcijos
+  ✔ redactSecrets paslepia žinomą raktą, Google / OpenAI raktų formas, Bearer ir ?key= (0.287ms)
+  ✔ ilgas tekstas sutrumpinamas, tarpai suglaudinami (0.169ms)
+  ✔ describeProviderError: JSON klaida -> „KODAS: pranešimas“; ne JSON -> teksto pradžia (0.1986ms)
+  ✔ parseRetryAfterMs: sekundės, HTTP data, Gemini retryDelay (0.2684ms)
+✔ Saugaus registravimo pagalbinės funkcijos (1.1011ms)
+▶ DI užklausa (prompt) pagal K1–K5
+  ✔ aiškiai nurodo, kad joks žingsnis negali viršyti 60 % bendros trukmės, ir liepia skaidyti (0.2156ms)
+  ✔ skaidant prašo skirtingo turinio, kad dalys nebūtų beveik vienodos (K4) (0.1026ms)
+  ✔ nurodo aktualumą, aprėptį ir konkretumą (K2–K4) bei formatą (K1) (0.1731ms)
+  ✔ bendra trukmė apribota pagal terminą (≤ 8 val./d.) ir 60 val. (K5) (0.2522ms)
+✔ DI užklausa (prompt) pagal K1–K5 (0.8954ms)
+▶ DI atsakymo tikrinimas
+  ✔ tinkamas atsakymas paverčiamas žingsniais (5.6504ms)
+  ✔ JSON apgaubtas ```json žymėmis taip pat priimamas (0.6046ms)
+  ✔ atmeta netinkamą atsakymą: ne JSON tekstas (502, bandoma 2 kartus) (1.0306ms)
+  ✔ atmeta netinkamą atsakymą: tuščias objektas (502, bandoma 2 kartus) (0.4718ms)
+  ✔ atmeta netinkamą atsakymą: per mažai žingsnių (1) (502, bandoma 2 kartus) (0.3243ms)
+  ✔ atmeta netinkamą atsakymą: per daug žingsnių (9) (502, bandoma 2 kartus) (1.2477ms)
+  ✔ atmeta netinkamą atsakymą: pasikartojantys žingsniai (502, bandoma 2 kartus) (0.3125ms)
+  ✔ atmeta netinkamą atsakymą: neigiama trukmė (502, bandoma 2 kartus) (0.2105ms)
+  ✔ atmeta netinkamą atsakymą: trukmė tekstu (502, bandoma 2 kartus) (0.2341ms)
+  ✔ atmeta netinkamą atsakymą: tuščias žingsnio pavadinimas (502, bandoma 2 kartus) (0.3224ms)
+  ✔ pirmas atsakymas netinkamas, antras tinkamas – grąžinamas antrasis (0.288ms)
+  ✔ nepasiekiama paslauga – 503 iškart, be pakartotinio bandymo (0.3379ms)
+  ✔ netikėta tinklo klaida paverčiama 503 klaida (0.4469ms)
+  ✔ užklausa modeliui atskiria naudotojo duomenis nuo instrukcijų (0.0978ms)
+✔ DI atsakymo tikrinimas (13.3813ms)
+▶ DI pasiūlymai per pagrindinį modulį
+  ✔ pasiūlymas neišsaugomas automatiškai – užduotis nepasikeičia, kol naudotojas nepatvirtina (266.626ms)
+  ✔ DI modelio atsakymas lemia rezultatą: 6,5 val. planas su terminu rytoj (2 val./d.) -> rizika nespėti (282.8311ms)
+  ✔ DI klaida nesugadina užduoties duomenų (288.0529ms)
+✔ DI pasiūlymai per pagrindinį modulį (837.8354ms)
+▶ P1. DI paslaugos gedimas nesutrikdo pagrindinių funkcijų
+  ✔ P1.1 DI užklausa grąžina 503 su aiškiu pranešimu (8.3845ms)
+  ✔ P1.2 po DI klaidos galima kurti, redaguoti, keisti būseną, filtruoti (sąrašas) ir trinti (23.5544ms)
+  ✔ P1.3 be DI darbo trukmę galima įvesti ranka – rizikos taisyklė veikia (3.1482ms)
+✔ P1. DI paslaugos gedimas nesutrikdo pagrindinių funkcijų (430.4135ms)
+▶ P2. Netinkami duomenys ir netinkami DI atsakymai
+  ✔ P2.1 netinkamas DI atsakymas – 502, užduotis nepakito (12.9071ms)
+  ✔ P2.2 užduotis be pavadinimo / termino / su neteisinga data neišsaugoma (19.656ms)
+  ✔ P2.3 po klaidų serveris toliau aptarnauja užklausas (2.0338ms)
+  ✔ P2.4 pažanga apskaičiuojama teisingai (seed: 1 atlikta iš 4 = 25 %) (1.9671ms)
+✔ P2. Netinkami duomenys ir netinkami DI atsakymai (383.047ms)
+▶ P3. Duomenų išlikimas ir API be būsenos (stateless)
+  ✔ P3.1 duomenys išlieka sustabdžius ir vėl paleidus serverį (364.9868ms)
+  ✔ P3.2 du API egzemplioriai su ta pačia DB: prisijungus prie vieno, kitas aptarnauja užklausas (338.1007ms)
+✔ P3. Duomenų išlikimas ir API be būsenos (stateless) (707.072ms)
+▶ GeminiClient
+  ✔ siunčia raktą antraštėje ir grąžina modelio tekstą (69.2797ms)
+  ✔ HTTP 429 / 500 -> 503 AI_UNAVAILABLE (18.0891ms)
+  ✔ tuščias atsakymas -> 502 (3.5796ms)
+  ✔ tinklo klaida -> 503 (0.9961ms)
+✔ GeminiClient (94.1162ms)
+▶ DI užklausos laiko limitas
+  ✔ lėtas, bet limito neviršijantis atsakymas priimamas (152.6724ms)
+  ✔ viršijus limitą užklausa nutraukiama -> 503 su pranešimu apie laiką (62.3667ms)
+✔ DI užklausos laiko limitas (215.6481ms)
+▶ OpenAiClient
+  ✔ naudoja Bearer raktą ir JSON režimą (2.0567ms)
+  ✔ atsakymas ne JSON -> 502 (0.9731ms)
+✔ OpenAiClient (3.3953ms)
+▶ Rikiavimas (II etapas)
+  ✔ vėluojanti žemo prioriteto užduotis rodoma prieš aukšto prioriteto nevėluojančią (3.0962ms)
+  ✔ atliktos užduotys rodomos paskutinės, net jei terminas ankstesnis (1.9788ms)
+  ✔ esant vienodam prioritetui rikiuoja pagal artimiausią terminą (23.8534ms)
+  ✔ terminas šiandien nelaikomas vėluojančiu ir rikiuojamas pagal prioritetą (0.5012ms)
+  ✔ nekeičia pradinio masyvo (0.2499ms)
+  ✔ rizikinga užduotis rodoma po vėluojančių, bet prieš aukštesnio prioriteto (4.0753ms)
+✔ Rikiavimas (II etapas) (42.4612ms)
+▶ Terminai ir pažanga (II etapas)
+  ✔ termino būsena: vakar – vėluoja, šiandien – ne, atlikta – ne (4.3436ms)
+  ✔ 1 atlikta iš 3 užduočių – 33,3 % (4.4003ms)
+  ✔ tuščias sąrašas – 0 % (0.4188ms)
+  ✔ negaliojanti data atmetama (2.1876ms)
+  ✔ tuščias pavadinimas atmetamas (0.487ms)
+✔ Terminai ir pažanga (II etapas) (14.5703ms)
+▶ Rizika nespėti – priklauso nuo kliento nustatymo (III etapas)
+  ✔ 2 val./d. organizacijoje: 4 × 2 = 8 < 10 – rizika (0.3113ms)
+  ✔ 4 val./d. organizacijoje: 4 × 4 = 16 ≥ 10 – rizikos nėra (0.1229ms)
+  ✔ ribinis atvejis: valandų lygiai tiek, kiek reikia – rizikos nėra (0.2465ms)
+  ✔ atlikta, vėluojanti arba be įvertinimo užduotis nelaikoma rizikinga (0.1721ms)
+  ✔ nustatymų validacija atmeta netinkamas reikšmes (0.3568ms)
+✔ Rizika nespėti – priklauso nuo kliento nustatymo (III etapas) (1.4223ms)
+▶ Žingsnių taisyklės
+  ✔ tinkami žingsniai priimami, suapvalinami iki 15 min., suskaičiuojama trukmė (2.4841ms)
+  ✔ pasikartojantys žingsniai atmetami (nepaisant raidžių dydžio ir skyrybos) (0.2863ms)
+✔ Žingsnių taisyklės (2.9216ms)
+▶ TaskService – II etapo scenarijai
+  ✔ įprastas atvejis: sukuria užduotį, ji nevėluoja (293.0433ms)
+  ✔ teisingai apskaičiuoja pažangą (1 iš 2 = 50 %) (261.4289ms)
+  ✔ klaida: užduotis be pavadinimo ar be termino neišsaugoma (256.1228ms)
+  ✔ ribinis atvejis: terminas šiandien – nevėluoja; po termino – vėluoja, atlikta – ne (267.5279ms)
+  ✔ netinkamas prioritetas ir būsena atmetami, duomenys nepakinta (258.0499ms)
+✔ TaskService – II etapo scenarijai (1337.1947ms)
+▶ Klientų (organizacijų) izoliacija
+  ✔ organizacijos B naudotojas negali skaityti, keisti ar trinti organizacijos A užduoties (242.5125ms)
+  ✔ naujai užduočiai organizacija priskiriama iš prisijungusio naudotojo, ne iš įvesties (436.2309ms)
+✔ Klientų (organizacijų) izoliacija (679.6772ms)
+▶ Rolės organizacijos viduje
+  ✔ narys mato tik savo užduotis, administratorius – visas organizacijos (409.9967ms)
+  ✔ nustatymus keisti gali tik administratorius (339.6748ms)
+✔ Rolės organizacijos viduje (750.1222ms)
+▶ Kliento nustatymas keičia tik to kliento rezultatą
+  ✔ ta pati 10 val. užduotis: A (2 val./d.) – rizika, B (4 val./d.) – ne; pakeitus A į 3 val./d. B nepakinta (313.2799ms)
+  ✔ A administratoriui išjungus DI, A nariai jos naudoti negali, B – gali (357.9671ms)
+✔ Kliento nustatymas keičia tik to kliento rezultatą (671.4183ms)
+▶ Žingsnių išsaugojimas
+  ✔ patvirtinti žingsniai tampa planu, jų suma – darbo trukme ir lemia riziką (271.485ms)
+  ✔ netinkami žingsniai neišsaugomi (242.1343ms)
+✔ Žingsnių išsaugojimas (513.9464ms)
+ℹ tests 100
+ℹ suites 23
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4610.1959
